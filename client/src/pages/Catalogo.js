@@ -85,8 +85,36 @@ function Catalogo() {
     }
   };
   
-  const handleEditar = (mascotaId) => {
-    navigate(`/form-catalogo/${mascotaId}`); 
+  const handleEditar = async (mascotaId) => {
+    // ✅ VERIFICACIÓN DE SESIÓN CORRECTA (IGUAL QUE handleAdoptar)
+    try {
+      // Verificar sesión primero
+      await Axios.get("http://localhost:3001/usuario-actual", {
+        withCredentials: true,
+      });
+      
+      // Verificar si es empleado
+      const esEmp = esEmpleado(); // Llama a la función que ya tienes definida
+      
+      if (!esEmp) {
+        // Si no es empleado, mostrar alerta y redirigir
+        setMostrarAlerta(true);
+        setTimeout(() => {
+          navigate("/auth");
+        }, 2000);
+        return;
+      }
+      
+      // Si es empleado y tiene sesión, redirigir a edición
+      navigate(`/form-catalogo/${mascotaId}`); 
+      
+    } catch (err) {
+      // No hay sesión, mostrar alerta y redirigir
+      setMostrarAlerta(true);
+      setTimeout(() => {
+        navigate("/auth");
+      }, 2000);
+    }
   };
 
   // ✅ Función para verificar si el usuario es empleado (del código 2)
